@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Custom Wordle - Create & Share Your Own Word Puzzles</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Game iframe container with exact design from screenshot */
+        .game-container {
+            background: #2b2b2b;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        
+        .game-iframe-wrapper {
+            position: relative;
+            width: 100%;
+            height: 540px;
+            background: #2b2b2b;
+        }
+        
+        .game-iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: #2b2b2b;
+        }
+        
+        /* Controls bar at bottom */
+        .controls-bar {
+            background: white;
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        .game-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .game-logo {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            font-size: 18px;
+        }
+        
+        .game-title {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .game-title h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin: 0;
+        }
+        
+        .game-title span {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .control-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .control-btn {
+            width: 36px;
+            height: 36px;
+            background: #f5f5f5;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s;
+            color: #333;
+        }
+        
+        .control-btn:hover {
+            background: #e0e0e0;
+        }
+        
+        .control-btn svg {
+            width: 20px;
+            height: 20px;
+        }
+        
+        /* Fullscreen styles */
+        .game-container:fullscreen {
+            background: #2b2b2b;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .game-container:fullscreen .game-iframe-wrapper {
+            height: calc(100vh - 60px);
+        }
+        
+        .game-container:-webkit-full-screen {
+            background: #2b2b2b;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .game-container:-webkit-full-screen .game-iframe-wrapper {
+            height: calc(100vh - 60px);
+        }
+        
+        .game-container:-moz-full-screen {
+            background: #2b2b2b;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .game-container:-moz-full-screen .game-iframe-wrapper {
+            height: calc(100vh - 60px);
+        }
+        
+        .game-container:-ms-fullscreen {
+            background: #2b2b2b;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .game-container:-ms-fullscreen .game-iframe-wrapper {
+            height: calc(100vh - 60px);
+        }
+        
+        /* Content section remains the same */
+        .content-section {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+        
+        h2 {
+            color: #34495e;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+        
+        p {
+            margin-bottom: 15px;
+            color: #555;
+        }
+        
+        ul, ol {
+            margin-left: 30px;
+            margin-bottom: 15px;
+        }
+        
+        li {
+            margin-bottom: 8px;
+            color: #555;
+        }
+        
+        .play-button {
+            display: inline-block;
+            background: #6aaa64;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            margin: 15px 0;
+            transition: background 0.3s;
+        }
+        
+        .play-button:hover {
+            background: #5a9454;
+        }
+        
+        .tip-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        .faq-item {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .faq-item strong {
+            color: #2c3e50;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .game-iframe-wrapper {
+                height: 590px;
+            }
+            
+            .content-section {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 1.5em;
+            }
+            
+            h2 {
+                font-size: 1.2em;
+            }
+            
+            .control-btn {
+                width: 32px;
+                height: 32px;
+            }
+            
+            .control-btn svg {
+                width: 18px;
+                height: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="game-container" id="gameContainer">
+            <div class="game-iframe-wrapper">
+                <iframe 
+                    src="https://custom-wordle.github.io/" 
+                    class="game-iframe"
+                    id="gameFrame"
+                    title="Custom Wordle Game"
+                    allowfullscreen>
+                </iframe>
+            </div>
+            <div class="controls-bar">
+                <div class="game-info">
+                    <div class="game-logo">W</div>
+                    <div class="game-title">
+                        <h3>Custom Wordle</h3>
+                        <span>by Virtual Projects</span>
+                    </div>
+                </div>
+                <div class="control-buttons">
+                    <button class="control-btn" onclick="shareGame()" title="Share">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8"/>
+                            <polyline points="16 6 12 2 8 6"/>
+                            <line x1="12" y1="2" x2="12" y2="15"/>
+                        </svg>
+                    </button>
+                    <button class="control-btn" onclick="refreshGame()" title="Refresh">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="23 4 23 10 17 10"/>
+                            <polyline points="1 20 1 14 7 14"/>
+                            <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
+                        </svg>
+                    </button>
+                    <button class="control-btn" onclick="toggleControls()" title="Controls">
+                        <svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 485 485" xml:space="preserve" fill="#000000"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <g> <g id="XMLID_61_"> <g> <path style="fill:#8B9296;" d="M402.5,92.5c0,9.1-2.4,17.1-6.7,23.9c-6.2,10-16.3,17.3-28.3,21.1v21.2v93.8h-30v-93.8v-21.2 c-12.3-1.6-22.6-9.6-28.8-20.7c-3.9-7.1-6.2-15.5-6.2-24.3c0-27.6,22.4-50,50-50S402.5,64.9,402.5,92.5z"></path> <path style="fill:#8B9296;" d="M182.5,92.5c0,9.1-2.4,17.1-6.7,23.9c-6.2,10-16.3,17.3-28.3,21.1v21.2v93.8h-30v-93.8v-21.2 c-12.3-1.6-22.6-9.6-28.8-20.7c-3.9-7.1-6.2-15.5-6.2-24.3c0-27.6,22.4-50,50-50S182.5,64.9,182.5,92.5z"></path> <path style="fill:#AFB6BB;" d="M147.5,252.5v-93.8c42.6,7.2,75,44.2,75,88.8c0,49.7-40.3,90-90,90s-90-40.3-90-90 c0-44.6,32.4-81.6,75-88.8v93.8H147.5z"></path> <path style="fill:#AFB6BB;" d="M367.5,252.5v-93.8c42.6,7.2,75,44.2,75,88.8c0,49.7-40.3,90-90,90s-90-40.3-90-90 c0-44.6,32.4-81.6,75-88.8v93.8H367.5z"></path> <path style="fill:#E7ECED;" d="M72.5,382.5h-45c-11,0-20-9-20-20v-225c0-11,9-20,20-20h60l1.2-0.7c6.2,11.1,16.5,19.1,28.8,20.7 v21.2c-42.6,7.2-75,44.2-75,88.8c0,49.7,40.3,90,90,90s90-40.3,90-90c0-44.6-32.4-81.6-75-88.8v-21.2c12-3.8,22.1-11.1,28.3-21.1 l1.7,1.1h130l1.2-0.7c6.2,11.1,16.5,19.1,28.8,20.7v21.2c-42.6,7.2-75,44.2-75,88.8c0,49.7,40.3,90,90,90s90-40.3,90-90 c0-44.6-32.4-81.6-75-88.8v-21.2c12-3.8,22.1-11.1,28.3-21.1l1.7,1.1h60c11,0,20,9,20,20v225c0,11-9,20-20,20h-45H72.5z"></path> <rect x="72.5" y="382.5" style="fill:#AFB6BB;" width="340" height="60"></rect> </g> <g> <path d="M457.5,110h-50.356c1.894-5.479,2.856-11.329,2.856-17.5c0-31.706-25.794-57.5-57.5-57.5S295,60.794,295,92.5 c0,5.954,0.92,11.862,2.695,17.5H187.144c1.894-5.479,2.856-11.329,2.856-17.5c0-31.706-25.794-57.5-57.5-57.5S75,60.794,75,92.5 c0,5.954,0.92,11.862,2.695,17.5H27.5C12.336,110,0,122.337,0,137.5v225C0,377.663,12.336,390,27.5,390H65v60h355v-60h37.5 c15.164,0,27.5-12.337,27.5-27.5v-225C485,122.337,472.664,110,457.5,110z M352.5,50c23.435,0,42.5,19.065,42.5,42.5 c0,7.387-1.864,14.079-5.575,19.948c-5.095,8.218-13.685,14.575-24.189,17.901L360,132.008V245h-15V130.912l-6.533-0.85 c-9.436-1.227-17.899-7.395-23.194-16.874C311.824,106.909,310,99.755,310,92.5C310,69.065,329.065,50,352.5,50z M330,245h-22.5 v15h90v-15H375v-76.92c35.246,9.929,60,42.012,60,79.42c0,45.49-37.009,82.5-82.5,82.5S270,292.99,270,247.5 c0-37.407,24.754-69.491,60-79.42V245z M132.5,50c23.435,0,42.5,19.065,42.5,42.5c0,7.387-1.864,14.079-5.575,19.948 c-5.095,8.218-13.685,14.575-24.189,17.901L140,132.008V245h-15V130.912l-6.533-0.85c-9.436-1.227-17.899-7.395-23.194-16.874 C91.824,106.909,90,99.755,90,92.5C90,69.065,109.065,50,132.5,50z M110,245H87.5v15h90v-15H155v-76.92 c35.246,9.929,60,42.012,60,79.42c0,45.49-37.009,82.5-82.5,82.5S50,292.99,50,247.5c0-37.407,24.754-69.491,60-79.42V245z M405,435H80v-45h325V435z M470,362.5c0,6.893-5.607,12.5-12.5,12.5H250v-52.5h-15V375H27.5c-6.893,0-12.5-5.607-12.5-12.5v-225 c0-6.893,5.607-12.5,12.5-12.5h57.497c6.363,9.157,15.107,15.642,25.003,18.559v9.035c-43.818,10.339-75,49.27-75,94.907 c0,53.762,43.738,97.5,97.5,97.5s97.5-43.738,97.5-97.5c0-45.637-31.182-84.568-75-94.907v-9.845 c9.685-3.99,17.93-10.123,23.913-17.748H235v52.5h15V125h54.997c6.363,9.157,15.107,15.642,25.003,18.559v9.035 c-43.819,10.339-75,49.27-75,94.907c0,53.762,43.738,97.5,97.5,97.5s97.5-43.738,97.5-97.5c0-45.637-31.181-84.568-75-94.907 v-9.845c9.685-3.99,17.93-10.123,23.913-17.748H457.5c6.893,0,12.5,5.607,12.5,12.5V362.5z"></path> <rect x="97.5" y="405" width="130" height="15"></rect> <rect x="257.5" y="405" width="130" height="15"></rect> </g> </g> </g> </g></svg>
+                    </button>
+                    <button class="control-btn" onclick="toggleFullscreen()" title="Fullscreen">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="content-section">
+            <h1>🕹️ Play Custom Wordle Online</h1>
+            <p>Custom Wordle is a fun, creative, and shareable twist on the viral Wordle game. It lets you create your own secret word, share it with friends, and challenge them to guess it in just six tries. Whether you're playing with friends, classmates, or family — Custom Wordle makes every puzzle personal!</p>
+            
+            <p>🎯 No sign-up, no download — just pure fun and instant gameplay.</p>
+            
+            <a href="https://mywordle.strivemath.com/" class="play-button">👉 Play Now</a>
+            
+            <h2>💡 What is Custom Wordle?</h2>
+            <p>Custom Wordle is an interactive word puzzle creator where players can make their own Wordle challenges. Instead of solving random daily puzzles, you get to decide the secret word — and your friends must try to guess it using hints from the colored tiles.</p>
+            
+            <p>Each guess gives you instant feedback:</p>
+            <ul>
+                <li>🟩 Green: Correct letter in the right spot</li>
+                <li>🟨 Yellow: Correct letter, wrong spot</li>
+                <li>⬜ Gray: Letter not in the word</li>
+            </ul>
+            
+            <p>It's a perfect mix of creativity and logic — a word game that keeps you thinking and laughing!</p>
+            
+            <h2>🧩 How to Play Custom Wordle</h2>
+            <ol>
+                <li>Go to Custom Wordle website.</li>
+                <li>Type in your secret word.</li>
+                <li>Copy the shareable link generated for your puzzle.</li>
+                <li>Send the link to a friend or post it online.</li>
+                <li>Watch as they try to guess your word in six attempts!</li>
+            </ol>
+            
+            <div class="tip-box">
+                💬 <strong>Tip:</strong> Choose a tricky word for a fun challenge — or an inside joke only your friends will understand!
+            </div>
+            
+            <h2>🌟 Game Features</h2>
+            <ul>
+                <li>🧠 Create your own custom word puzzles</li>
+                <li>🔗 Share puzzles instantly with friends</li>
+                <li>🎮 Play unlimited games</li>
+                <li>📱 Fully mobile-friendly</li>
+                <li>⚡ No sign-up or login needed</li>
+                <li>💬 Perfect for classrooms, challenges, and social fun</li>
+            </ul>
+            
+            <h2>🏆 Why You'll Love Custom Wordle</h2>
+            <p>Custom Wordle gives you the power to design your own challenges and make each puzzle unique. It's not just a game — it's a way to test vocabulary, have fun with friends, and make learning words exciting again. Perfect for word game fans, students, and casual players who love quick brain challenges!</p>
+            
+            <h2>💬 Tips & Tricks</h2>
+            <ul>
+                <li>Pick medium-length words (5–6 letters) for best gameplay.</li>
+                <li>Use uncommon letters like "Q" or "Z" for tough puzzles.</li>
+                <li>Try daily custom challenges with your friend group.</li>
+                <li>Share your best puzzles on social media to see who cracks them first!</li>
+            </ul>
+            
+            <h2>❓ FAQs About Custom Wordle</h2>
+            
+            <div class="faq-item">
+                <strong>Q1: What is Custom Wordle?</strong><br>
+                Custom Wordle is a free online game where you can make your own Wordle puzzles and challenge others to guess your secret word.
+            </div>
+            
+            <div class="faq-item">
+                <strong>Q2: How do I play Custom Wordle?</strong><br>
+                Simply enter a word, share the link, and your friends can guess it within six tries — just like the original Wordle.
+            </div>
+            
+            <div class="faq-item">
+                <strong>Q3: Is Custom Wordle free to play?</strong><br>
+                Yes! It's 100% free, browser-based, and requires no account or download.
+            </div>
+            
+            <div class="faq-item">
+                <strong>Q4: Can I play Custom Wordle on mobile?</strong><br>
+                Absolutely! Custom Wordle works smoothly on all devices — from desktop to mobile.
+            </div>
+            
+            <div class="faq-item">
+                <strong>Q5: Can I make unlimited puzzles?</strong><br>
+                Yes, there's no limit. You can create as many custom Wordle puzzles as you want and share them instantly.
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function toggleFullscreen() {
+            const container = document.getElementById('gameContainer');
+            
+            if (!document.fullscreenElement && 
+                !document.webkitFullscreenElement && 
+                !document.mozFullScreenElement && 
+                !document.msFullscreenElement) {
+                // Enter fullscreen
+                if (container.requestFullscreen) {
+                    container.requestFullscreen();
+                } else if (container.webkitRequestFullscreen) {
+                    container.webkitRequestFullscreen();
+                } else if (container.mozRequestFullScreen) {
+                    container.mozRequestFullScreen();
+                } else if (container.msRequestFullscreen) {
+                    container.msRequestFullscreen();
+                }
+            } else {
+                // Exit fullscreen
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                } else if (document.mozCancelFullScreen) {
+                    document.mozCancelFullScreen();
+                } else if (document.msExitFullscreen) {
+                    document.msExitFullscreen();
+                }
+            }
+        }
+        
+        function shareGame() {
+            const url = 'https://mywordle.strivemath.com/';
+            const text = 'Check out Custom Wordle - Create and share your own word puzzles!';
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Custom Wordle',
+                    text: text,
+                    url: url
+                });
+            } else {
+                // Fallback - copy to clipboard
+                navigator.clipboard.writeText(url).then(() => {
+                    alert('Game link copied to clipboard!');
+                });
+            }
+        }
+        
+        function refreshGame() {
+            const iframe = document.getElementById('gameFrame');
+            iframe.src = iframe.src;
+        }
+        
+        function toggleControls() {
+            alert('Game controls:\n\n• Type letters using your keyboard\n• Press Enter to submit guess\n• Press Backspace to delete letters\n• Green = correct position\n• Yellow = wrong position\n• Gray = not in word');
+        }
+    </script>
+</body>
+</html>
